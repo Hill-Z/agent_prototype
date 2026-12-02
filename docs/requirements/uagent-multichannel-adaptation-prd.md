@@ -16,7 +16,9 @@
 
 ## 3. 本期范围
 
-首批支持：Udesk IM、网页插件、WhatsApp、X Direct Messages。
+首批支持：WhatsApp、Facebook Messenger、网页插件。
+
+> 2026-09-19 调整：首发渠道由原「Udesk IM / 网页插件 / WhatsApp / X DM」改为「WhatsApp / Facebook / 网页插件」，Udesk IM 与 X DM 移至第二批。渠道枚举以《渠道字典》为准。
 
 本期包含统一适配框架、渠道能力管理、消息预览、差异化规则、降级与测试能力。后续渠道通过新增 Adapter 和 Capability Profile 接入，不修改 Agent Loop。
 
@@ -105,7 +107,11 @@
 
 ### 5.2 Agent 输出模型
 
+> **权威归属**：`AgentOutputMessage` 的**权威定义即本节**。RD-6856《渠道消息类型适配》已改为需求文档（不含字段规格），不再承担字段定义的引用角色。
+
 Agent 输出为有序消息数组，每条包含 `type`、`content`、`actions`、`fallback` 和 `client_message_id`。Agent 不直接生成渠道 SDK JSON。
+
+> **字段名统一**：降级文本字段全系列统一为 **`fallback`**（早期稿的 `fallback_text` 已废弃）。字段的必填性规则：运营配置的模板化消息必填；运行时生成的消息选填，缺失时走确定性降级（标题 + 按编号列出按钮文案）。
 
 ### 5.3 运行链路
 
@@ -138,7 +144,7 @@ Agent 输出为有序消息数组，每条包含 `type`、`content`、`actions`�
 
 ## 7. 验收标准
 
-1. 四个首批渠道均可将文本及其支持的媒体转换为统一消息模型。
+1. 三个首批渠道（WhatsApp、Facebook Messenger、网页插件）均可将文本及其支持的媒体转换为统一消息模型。
 2. 同一 Agent 在不同渠道可命中不同回复规则，且 Trace 可解释命中原因。
 3. Agent 输出不包含渠道 SDK 私有 JSON，由 Renderer 生成渠道请求。
 4. 渠道不支持结构化消息时按配置降级，消息顺序不变且不重复发送。
@@ -148,4 +154,13 @@ Agent 输出为有序消息数组，每条包含 `type`、`content`、`actions`�
 
 ## 8. 原型
 
-原型截图见任务附件：渠道消息能力与渠道差异化行为规则。
+原型入口：`/?view=channels`。
+
+- 「消息能力」：查看后端下发的接收、发送与原生结构能力，并切换查看原生和降级消息预览；
+- 「差异化规则」：展示按账号 / 渠道优先级执行的规则，并提供命中测试入口；
+- 「运行时上下文」：展示对 Prompt、Skill 与 Memory 的受控变量；
+- 「健康状态」：按渠道账号查看最后入站、投递成功率与最近错误。
+
+![渠道工作台：能力档案与消息预览](../screenshots/october/channels-workspace.png)
+
+评审截图统一放在 `docs/screenshots/october/`；页面字段以本需求 §5 的统一消息模型和《渠道字典》为准。

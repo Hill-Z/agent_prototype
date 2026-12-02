@@ -1,19 +1,7 @@
 {
   "channels": [
     {
-      "id": "udesk_im",
-      "name": "Udesk IM",
-      "status": "connected",
-      "account": "默认在线客服账号",
-      "inbound": ["文本", "图片", "音频", "文件", "位置"],
-      "outbound": ["文本", "图片", "音频", "文件", "链接"],
-      "nativeFormats": ["普通消息", "引用回复"],
-      "unsupported": ["任意 HTML", "通用卡片 JSON"],
-      "assetInput": "URL / 文件标识 → asset_id",
-      "fallback": "文本 + 安全链接"
-    },
-    {
-      "id": "udesk_web",
+      "id": "webchat",
       "name": "网页插件",
       "status": "connected",
       "account": "官网 Web Chat",
@@ -37,21 +25,21 @@
       "fallback": "编号选项或模板文本"
     },
     {
-      "id": "x_dm",
-      "name": "X Direct Messages",
+      "id": "facebook",
+      "name": "Facebook Messenger",
       "status": "authorization",
-      "account": "@udesk_support",
-      "inbound": ["MessageCreate", "媒体附件", "成员事件"],
-      "outbound": ["文本", "媒体附件", "链接"],
-      "nativeFormats": ["一对一私信", "群组私信事件"],
-      "unsupported": ["按钮", "列表", "模板", "通用卡片"],
-      "assetInput": "media_id → asset_id",
-      "fallback": "纯文本 + 链接"
+      "account": "Udesk Support APAC",
+      "inbound": ["文本", "图片", "音频", "视频", "文件", "Reaction"],
+      "outbound": ["文本", "图片", "视频", "文件", "模板", "按钮"],
+      "nativeFormats": ["Generic Template", "按钮", "Quick Reply"],
+      "unsupported": ["任意 HTML", "完整 Markdown"],
+      "assetInput": "attachment_id / URL → asset_id",
+      "fallback": "文本 + 链接"
     }
   ],
   "rules": [
     { "id": "rule-wa-privacy", "name": "WhatsApp 首次会话隐私告知", "condition": "渠道 = WhatsApp 且未授权", "action": "发送模板并限制写操作", "enabled": true },
     { "id": "rule-web-card", "name": "网页插件优先使用订单卡片", "condition": "渠道 = 网页插件 且命中订单场景", "action": "订单卡片，失败降级文本", "enabled": true },
-    { "id": "rule-x-text", "name": "X 使用短文本回复", "condition": "渠道 = X Direct Messages", "action": "短文本 + 链接", "enabled": true }
+    { "id": "rule-fb-template", "name": "Facebook 窗口外使用服务模板", "condition": "渠道 = Facebook Messenger 且窗口已关闭", "action": "发送审批模板或转人工", "enabled": true }
   ]
 }

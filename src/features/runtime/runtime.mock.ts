@@ -63,6 +63,7 @@ export function createRuntimeScenario(input: string, result: EvaluationResult, f
       reply: conversationMock.longTask.finalMessage,
       messages: [conversationMock.longTask.finalMessage],
       waitMessage: conversationMock.longTask.waitMessage,
+      asyncTask: { id: 'task-report-20260919', agentName: '运营数据子智能体', title: '生成本月客服运营报表', status: 'success', summary: '已聚合咨询量、解决率和响应时长，并将结论回流给主智能体。' },
       steps: [
         step('receive', 'analysis', '理解报表需求', '识别统计范围和报表指标', 180),
         step('plan', 'analysis', '规划数据查询', '拆分咨询量、解决率和响应时长查询', 260),

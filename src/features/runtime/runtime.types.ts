@@ -3,7 +3,10 @@ import type { EvaluationResult } from '../guardrail/guardrail.types';
 export type RuntimeStepKind = 'analysis' | 'guardrail' | 'skill' | 'knowledge' | 'tool' | 'generation' | 'vision' | 'asr';
 
 export type RuntimeAttachmentKind = 'image' | 'audio';
-export type RuntimeChannel = 'udesk_im' | 'web' | 'whatsapp' | 'x_dm';
+/** 首批调试渠道必须与渠道工作台和渠道字典保持一致。 */
+export type RuntimeChannel = 'webchat' | 'whatsapp' | 'facebook';
+export type RuntimeStepStatus = 'pending' | 'running' | 'success' | 'degraded' | 'failed' | 'skipped' | 'waiting_user' | 'waiting_human' | 'timeout';
+export type RuntimeRunStatus = 'queued' | 'running' | 'success' | 'partial_success' | 'failed' | 'cancelled' | 'timeout';
 
 export interface RuntimeAttachment {
   id: string;
@@ -27,6 +30,9 @@ export interface RuntimeStep {
   title: string;
   detail: string;
   durationMs: number;
+  status?: RuntimeStepStatus;
+  errorCode?: string;
+  errorMessage?: string;
 }
 
 export interface RuntimePlanStep {
@@ -41,6 +47,14 @@ export interface RuntimePlan {
   steps: RuntimePlanStep[];
 }
 
+export interface RuntimeAsyncTask {
+  id: string;
+  agentName: string;
+  title: string;
+  status: 'running' | 'success' | 'error' | 'cancelled';
+  summary: string;
+}
+
 export interface RuntimeScenario {
   id: string;
   reply: string;
@@ -49,6 +63,7 @@ export interface RuntimeScenario {
   steps: RuntimeStep[];
   plan?: RuntimePlan;
   recognition?: RecognitionResult;
+  asyncTask?: RuntimeAsyncTask;
 }
 
 export interface RuntimeRun {
@@ -65,5 +80,10 @@ export interface RuntimeRun {
   typingVisible: boolean;
   completed: boolean;
   cancelled: boolean;
+  status?: RuntimeRunStatus;
   queued?: boolean;
+  /** 从已完成运行的某一步开始重放时，保留断点名称以便追溯。 */
+  rerunFromStep?: string;
+  /** 调试专用快照：随本次 Run 保存，绝不写入客户生产会话。 */
+  variableSnapshot: Record<string, string>;
 }

@@ -4,6 +4,10 @@ export type SkillStatus = 'draft' | 'published' | 'validating' | 'failed';
 
 export interface SkillFile { path: string; language: string; content: string; editable: boolean; }
 export interface SkillVersion { version: string; status: 'draft' | 'published'; createdAt: string; author: string; note: string; files: SkillFile[]; }
+export interface SkillRuntimeAccess {
+  read: Array<'conversationId' | 'customerId' | 'channel' | 'turn' | 'message' | 'sessionVariables'>;
+  write: Array<'setSessionVariable' | 'sendMessage' | 'handoff'>;
+}
 export interface ManagedSkill {
   id: string;
   name: string;
@@ -19,6 +23,7 @@ export interface ManagedSkill {
   references: Array<{ agent: string; version: string; autoUpdate: boolean }>;
   declaredTools?: SkillToolDeclaration[];
   toolBindings?: SkillToolBinding[];
+  runtimeAccess?: SkillRuntimeAccess;
 }
 
 const customerFiles: SkillFile[] = [
@@ -29,7 +34,7 @@ const customerFiles: SkillFile[] = [
 ];
 
 export const defaultSkills: ManagedSkill[] = [
-  { id: 'skill-account-update', name: '客户资料更新', slug: 'account_update', description: '校验客户身份并安全更新允许修改的资料字段。', category: '客户服务', tags: ['高频', '含工具'], status: 'published', source: 'upload', currentVersion: 'v1.2.0', updatedAt: '2026-07-15 17:20', references: [{ agent: 'new高级智能体', version: 'v1.2.0', autoUpdate: true }], toolBindings: [{ id: 'binding-account-query', toolId: 'tool-customer-query', enabled: true, timeoutSeconds: 30, fallbackAction: 'failure_message', startMessage: '我来帮您查询客户资料。', runningMessage: '正在核对资料，请稍等。', progressAfterSeconds: 10, progressMessage: '还需要一点时间，我继续帮您处理。', successMessage: '客户资料已经查询完成。', failureMessage: '暂时没有查询成功，我可以继续为您处理。' }], versions: [
+  { id: 'skill-account-update', name: '客户资料更新', slug: 'account_update', description: '校验客户身份并安全更新允许修改的资料字段。', category: '客户服务', tags: ['高频', '含工具'], status: 'published', source: 'upload', currentVersion: 'v1.2.0', updatedAt: '2026-07-15 17:20', references: [{ agent: 'new高级智能体', version: 'v1.2.0', autoUpdate: true }], runtimeAccess: { read: ['conversationId', 'customerId', 'channel', 'turn', 'message', 'sessionVariables'], write: ['setSessionVariable', 'handoff'] }, toolBindings: [{ id: 'binding-account-query', toolId: 'tool-customer-query', enabled: true, timeoutSeconds: 30, fallbackAction: 'failure_message', startMessage: '我来帮您查询客户资料。', runningMessage: '正在核对资料，请稍等。', progressAfterSeconds: 10, progressMessage: '还需要一点时间，我继续帮您处理。', successMessage: '客户资料已经查询完成。', failureMessage: '暂时没有查询成功，我可以继续为您处理。' }], versions: [
     { version: 'v1.2.0', status: 'published', createdAt: '2026-07-15 17:20', author: 'Alex', note: '增加幂等与字段白名单', files: customerFiles },
     { version: 'v1.1.0', status: 'published', createdAt: '2026-07-08 10:42', author: 'Alex', note: '增加身份核验步骤', files: customerFiles.map(file => ({ ...file })) },
     { version: 'v1.0.0', status: 'published', createdAt: '2026-06-30 14:10', author: 'Alex', note: '首次发布', files: customerFiles.map(file => ({ ...file })) }

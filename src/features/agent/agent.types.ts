@@ -68,6 +68,40 @@ export const defaultPlannerPrompt = `你是客服智能体的任务规划器。�
 
 请严格输出平台规定的结构化 Plan。`;
 
+/** 运行异常类型：智能体走不到正常答复时的兜底触发点 */
+export type ExceptionType =
+  | 'SKILL_FAILED'
+  | 'SKILL_TIMEOUT'
+  | 'SKILL_EMPTY_RESULT'
+  | 'MODEL_UNAVAILABLE'
+  | 'MODEL_OUTPUT_BLOCKED'
+  | 'KNOWLEDGE_NO_MATCH'
+  | 'CONTENT_BLOCKED'
+  | 'PRIVACY_HANDLED'
+  | 'REWRITE_FAILED'
+  | 'DETECTOR_UNAVAILABLE'
+  | 'REFLECTION_EXHAUSTED'
+  | 'REVIEW_TIMEOUT'
+  | 'UNRESOLVED_TURNS';
+
+/** 命中异常后智能体要执行的动作 */
+export type FallbackAction = 'REPLY' | 'HANDOFF' | 'RETRY' | 'END' | 'CONTINUE';
+
+export interface ExceptionFallbackRule {
+  id: string;
+  type: ExceptionType;
+  enabled: boolean;
+  action: FallbackAction;
+  /** REPLY / END 直接回复；RETRY 重试耗尽后回复；HANDOFF 作为转接前的说明 */
+  reply: string;
+  /** 仅 RETRY 生效：自动重试次数，耗尽后回复话术 */
+  retryCount: number;
+  /** 仅 HANDOFF 生效：转接的人工技能组 */
+  handoffQueue: string;
+  /** 是否同时触发运行告警（与监控告警规则联动） */
+  alert: boolean;
+}
+
 export interface AgentConfig {
   prompt: string;
   openingEnabled: boolean;
@@ -86,6 +120,7 @@ export interface AgentConfig {
   session: { enabled: boolean; fields: SessionField[]; extractors: SessionExtractor[] };
   reflection: { enabled: boolean; maxCount: number; intensity: string; mode: string; prompt: string };
   manualReview: { enabled: boolean; tools: ReviewTool[]; channels: ReviewChannel[] };
+  exceptionFallback: { enabled: boolean; rules: ExceptionFallbackRule[] };
   responseExperience: { humanizedTimingEnabled: boolean; typingStyle: 'natural' | 'continuous'; initialDelayMs: number; minTypingMs: number; splitLongRepliesEnabled: boolean; maxReplyMessages: number; messageIntervalMs: number };
   conversationBehavior: { mergeConsecutiveMessagesEnabled: boolean; inputCompletionMode: 'delay' | 'typing' | 'custom'; inputWaitSeconds: number; maxWaitSeconds: number; customCompletionStrategy: string };
   proactiveService: { longTaskNoticeEnabled: boolean; longTaskThresholdSeconds: number; longTaskNoticeMessage: string; asyncCompletionEnabled: boolean };
@@ -129,9 +164,36 @@ export const defaultAgentConfig: AgentConfig = {
     retentionDays: 180
   },
   compression: { enabled: true, triggerTurns: 5, tokenRatio: 0.8, windowSize: 262144, syncMemory: false },
-  session: { enabled: false, fields: [], extractors: [] },
+  session: {
+    enabled: true,
+    fields: [
+      { id: 'session-customer-name', name: 'customer_name', description: '客户姓名', aliases: '姓名,称呼', type: '字符串', regex: '', confidence: .75, conflict: '覆盖', required: true },
+      { id: 'session-order-id', name: 'order_id', description: '当前订单号', aliases: '订单号', type: '字符串', regex: '^SO[0-9]+$', confidence: .8, conflict: '覆盖', required: false },
+      { id: 'session-current-intent', name: 'current_intent', description: '当前咨询意图', aliases: '意图', type: '字符串', regex: '', confidence: .75, conflict: '覆盖', required: false },
+      { id: 'session-vip-level', name: 'vip_level', description: '客户会员等级', aliases: '会员等级', type: '字符串', regex: '', confidence: .8, conflict: '保留原值', required: false }
+    ],
+    extractors: []
+  },
   reflection: { enabled: false, maxCount: 5, intensity: '', mode: '', prompt: '' },
   manualReview: { enabled: false, tools: [], channels: [] },
+  exceptionFallback: {
+    enabled: true,
+    rules: [
+      { id: 'fallback-skill-failed', type: 'SKILL_FAILED', enabled: true, action: 'HANDOFF', reply: '抱歉，这项操作我暂时没能完成，正在为您转接人工客服。', retryCount: 0, handoffQueue: '默认技能组', alert: true },
+      { id: 'fallback-skill-timeout', type: 'SKILL_TIMEOUT', enabled: true, action: 'RETRY', reply: '查询超时了，请稍后再试，或转人工为您核实。', retryCount: 1, handoffQueue: '', alert: false },
+      { id: 'fallback-skill-empty', type: 'SKILL_EMPTY_RESULT', enabled: true, action: 'REPLY', reply: '没有查询到相关信息，您方便再确认一下吗？也可以转人工为您核实。', retryCount: 0, handoffQueue: '', alert: false },
+      { id: 'fallback-model-unavailable', type: 'MODEL_UNAVAILABLE', enabled: true, action: 'HANDOFF', reply: '抱歉，系统暂时无法处理，正在为您转接人工客服。', retryCount: 0, handoffQueue: '默认技能组', alert: true },
+      { id: 'fallback-model-blocked', type: 'MODEL_OUTPUT_BLOCKED', enabled: true, action: 'REPLY', reply: '抱歉，我暂时无法提供合适的回答。', retryCount: 0, handoffQueue: '', alert: true },
+      { id: 'fallback-knowledge-miss', type: 'KNOWLEDGE_NO_MATCH', enabled: true, action: 'HANDOFF', reply: '这个问题我需要人工帮您确认，正在为您转接。', retryCount: 0, handoffQueue: '默认技能组', alert: false },
+      { id: 'fallback-content-blocked', type: 'CONTENT_BLOCKED', enabled: true, action: 'REPLY', reply: '抱歉，我暂时无法处理该请求。', retryCount: 0, handoffQueue: '', alert: false },
+      { id: 'fallback-privacy-handled', type: 'PRIVACY_HANDLED', enabled: true, action: 'REPLY', reply: '为保护您的信息，部分敏感内容已隐藏。', retryCount: 0, handoffQueue: '', alert: false },
+      { id: 'fallback-rewrite-failed', type: 'REWRITE_FAILED', enabled: true, action: 'REPLY', reply: '抱歉，我暂时无法提供合适的回答。', retryCount: 0, handoffQueue: '', alert: false },
+      { id: 'fallback-detector-down', type: 'DETECTOR_UNAVAILABLE', enabled: true, action: 'CONTINUE', reply: '', retryCount: 0, handoffQueue: '', alert: true },
+      { id: 'fallback-reflection-exhausted', type: 'REFLECTION_EXHAUSTED', enabled: true, action: 'HANDOFF', reply: '抱歉，这个问题我处理起来比较吃力，正在为您转接人工客服。', retryCount: 0, handoffQueue: '默认技能组', alert: true },
+      { id: 'fallback-review-timeout', type: 'REVIEW_TIMEOUT', enabled: true, action: 'HANDOFF', reply: '审核超时了，正在为您转接人工客服。', retryCount: 0, handoffQueue: '默认技能组', alert: true },
+      { id: 'fallback-unresolved', type: 'UNRESOLVED_TURNS', enabled: true, action: 'HANDOFF', reply: '看起来我暂时没能解决您的问题，正在为您转接人工客服。', retryCount: 0, handoffQueue: '默认技能组', alert: false }
+    ]
+  },
   responseExperience: { humanizedTimingEnabled: true, typingStyle: 'natural', initialDelayMs: 500, minTypingMs: 800, splitLongRepliesEnabled: true, maxReplyMessages: 3, messageIntervalMs: 800 },
   conversationBehavior: { mergeConsecutiveMessagesEnabled: true, inputCompletionMode: 'delay', inputWaitSeconds: 5, maxWaitSeconds: 20, customCompletionStrategy: '' },
   proactiveService: { longTaskNoticeEnabled: true, longTaskThresholdSeconds: 10, longTaskNoticeMessage: '稍等我一下，我正在为您处理。', asyncCompletionEnabled: true },

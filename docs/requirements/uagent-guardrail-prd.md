@@ -152,4 +152,6 @@ Trace 记录：执行阶段、规则版本、检测器类型、规则 ID、风�
 
 ## 9. 原型
 
-原型截图见任务附件：输入护栏、隐私与密钥、内容安全、Prompt Injection、自定义规则与第三方检测。
+原型入口：`/?view=agent#section-%E6%8A%A4%E6%A0%8F%E9%85%8D%E7%BD%AE`。输入、工具返回和输出按同一规则表展示；可从规则行继续进入编辑和测试，不会另建一套配置页。
+
+![护栏配置原型](../screenshots/october/guardrail-config.png)

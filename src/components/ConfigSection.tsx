@@ -11,7 +11,7 @@ interface ConfigSectionProps {
 
 export function ConfigSection({ title, icon: Icon, children, actions, className = '' }: ConfigSectionProps) {
   return (
-    <section className={`config-section ${className}`.trim()}>
+    <section id={`section-${title}`} className={`config-section ${className}`.trim()}>
       <header className="config-section-header">
         <div className="config-section-title">
           <Icon size={17} strokeWidth={1.8} />
