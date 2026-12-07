@@ -53,7 +53,6 @@ import {
 } from "./features/agent/agent.types";
 import {
   ApiDocsView,
-  LogsView,
   ReviewView,
 } from "./features/agent/WorkspaceViews";
 import { GuardrailSection } from "./features/guardrail/GuardrailSection";
@@ -73,15 +72,12 @@ import { SkillManagementPage } from "./features/skills/SkillManagementPage";
 import { ToolManagementPage } from "./features/tools/ToolManagementPage";
 import { ChannelWorkspace } from "./features/channels/ChannelWorkspace";
 import { MemoryWorkspace } from "./features/memory/MemoryWorkspace";
-import {
-  RealtimeMonitorView,
-  ReportsView,
-} from "./features/observability/ObservabilityViews";
+import { OnlineChartsReplica, OnlineMonitorReplica } from "./features/observability/OnlineObservabilityReplica";
+import { OnlineLogsReplica } from "./features/observability/OnlineLogsReplica";
 import { CardManagementPage } from "./features/cards/CardManagementPage";
 import { ApplicationManagementPage } from "./features/apps/ApplicationManagementPage";
 import { KnowledgeDiscoveryPage } from "./features/discovery/KnowledgeDiscoveryPage";
 import { ConversationAnalysisPrototype } from "./features/conversation-analysis/ConversationAnalysisPrototype";
-import { VersionDataScopePrototype } from "./features/experiments/AgentVersionPrototype";
 import { SimpleVersionHistoryPrototype, SplitTrafficPrototype } from "./features/experiments/SplitTrafficPrototype";
 import {
   ManagementSidebar,
@@ -117,7 +113,8 @@ const tabLabels: Array<[WorkspaceTab, string]> = [
   ["orchestration", "编排"],
   ["api", "API 文档"],
   ["logs", "日志"],
-  ["monitor", "监控图表"],
+  ["reports", "图表"],
+  ["monitor", "监控"],
   ["review", "人工审核"],
 ];
 
@@ -1642,11 +1639,11 @@ export default function App() {
         ) : tab === "api" ? (
           <ApiDocsView notify={setToast} />
         ) : tab === "logs" ? (
-          <VersionDataScopePrototype scope={versionScope} setScope={setVersionScope} kind="日志"><LogsView scope={versionScope} /></VersionDataScopePrototype>
+          <OnlineLogsReplica version={versionScope} onVersionChange={setVersionScope} />
         ) : tab === "monitor" ? (
-          <RealtimeMonitorView />
+          <OnlineMonitorReplica />
         ) : tab === "reports" ? (
-          <VersionDataScopePrototype scope={versionScope} setScope={setVersionScope} kind="图表"><ReportsView /></VersionDataScopePrototype>
+          <OnlineChartsReplica version={versionScope} onVersionChange={setVersionScope} />
         ) : (
           <ReviewView />
         )}
