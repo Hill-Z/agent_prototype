@@ -538,7 +538,7 @@ function AgentHeader({
         <div className="agent-chip">
           <span className="agent-avatar" />
           <div>
-            <strong>高崇-智能体测试</strong>
+            <strong>智能体测试</strong>
             <small>高级智能体</small>
           </div>
           <Settings size={15} />

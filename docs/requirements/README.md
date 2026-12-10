@@ -39,8 +39,6 @@
 
 ## 已归档截图
 
-- `agent-debug.png`：预览与调试入口；
-- `guardrail-config.png`：护栏配置锚点页；
 - `skills-runtime-context.png`：Skill 运行时上下文、权限和审计；
 - `channels-workspace.png`：渠道账号、能力档案与消息预览。
 - 每次截图放在 `docs/screenshots/october/`，文件名与需求文档对应。

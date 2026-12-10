@@ -25,7 +25,7 @@
 
 断点续跑、两次运行逐字段 diff、单步执行、Mock 上游节点、画布路径高亮、生产跨租户排障和非文本调试。本期原型入口：`/?view=agent`。
 
-![预览与调试原型入口](../screenshots/october/agent-debug.png)
+[打开预览与调试原型](https://uagentprototype.vercel.app/?view=agent)
 
 ## 验收
 
