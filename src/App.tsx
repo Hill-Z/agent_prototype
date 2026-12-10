@@ -74,6 +74,7 @@ import { ChannelWorkspace } from "./features/channels/ChannelWorkspace";
 import { MemoryWorkspace } from "./features/memory/MemoryWorkspace";
 import { OnlineChartsReplica, OnlineMonitorReplica } from "./features/observability/OnlineObservabilityReplica";
 import { OnlineLogsReplica } from "./features/observability/OnlineLogsReplica";
+import { ConversationTriggersPage } from "./features/triggers/ConversationTriggersPage";
 import { CardManagementPage } from "./features/cards/CardManagementPage";
 import { ApplicationManagementPage } from "./features/apps/ApplicationManagementPage";
 import { KnowledgeDiscoveryPage } from "./features/discovery/KnowledgeDiscoveryPage";
@@ -115,6 +116,7 @@ const tabLabels: Array<[WorkspaceTab, string]> = [
   ["logs", "日志"],
   ["reports", "图表"],
   ["monitor", "监控"],
+  ["triggers", "触发器"],
   ["review", "人工审核"],
 ];
 
@@ -1555,7 +1557,11 @@ export default function App() {
     undefined,
     loadGuardrailConfig,
   );
-  const [tab, setTab] = useState<WorkspaceTab>("orchestration");
+  const [tab, setTab] = useState<WorkspaceTab>(() =>
+    new URLSearchParams(window.location.search).get("tab") === "triggers"
+      ? "triggers"
+      : "orchestration",
+  );
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [toast, setToast] = useState("");
   const [area, setArea] = useState<ManagementArea | "agent">(() => {
@@ -1644,6 +1650,11 @@ export default function App() {
           <OnlineMonitorReplica />
         ) : tab === "reports" ? (
           <OnlineChartsReplica version={versionScope} onVersionChange={setVersionScope} />
+        ) : tab === "triggers" ? (
+          <ConversationTriggersPage
+            sessionFields={agentConfig.session.enabled ? agentConfig.session.fields : []}
+            externalFields={agentConfig.variables}
+          />
         ) : (
           <ReviewView />
         )}

@@ -1,5 +1,6 @@
 import { BarChart3, BookOpen, Boxes, CheckCircle2, Database, FileText, Image, Plus, Search, Settings2, Sparkles, Tag, Workflow } from 'lucide-react';
 import type { ManagementArea } from './ManagementSidebar';
+import { managedVariables } from './managedVariables';
 import './online-reference.css';
 
 type PageDefinition = { title: string; intro: string; create: string; tabs?: string[]; rows: Array<[string, string, string]>; kind: 'grid' | 'table' | 'metrics' };
@@ -16,7 +17,7 @@ const pages: Partial<Record<ManagementArea, PageDefinition>> = {
   mcp: { title: 'MCP', intro: '接入 MCP 服务器，为高级智能体提供外部工具。', create: '添加 MCP 服务器（HTTP）', kind: 'grid', rows: [['高德地图', 'amap', '工具：15 个 · 1 个月前更新']] },
   integrations: { title: '第三方集成', intro: '授权业务系统，为智能体提供数据与操作能力。', create: '添加系统集成', kind: 'grid', rows: [['UDESK', 'udesk', '已授权'], ['快递查询 Udesk', '快递100', '已授权'], ['华北交付中心', 'udesk', '已授权'], ['订单服务', '业务系统', '已授权']] },
   evaluation: { title: '自动测评', intro: '创建评测任务，检查智能体的回答与运行表现。', create: '创建评测任务', tabs: ['全部', '待评测', '评测中', '已完成'], kind: 'table', rows: [['测试一下', '小宝宝测试-后台错误信息统一使用英文', '已完成'], ['小宝宝测试-记忆', '小宝宝测试-场景ID-知识检索', '已完成'], ['企查查 v1', '企查查 v2', '已完成']] },
-  variables: { title: '变量管理', intro: '系统变量来自已授权的第三方集成，可在智能体编排中使用。', create: '查看已授权系统', kind: 'table', rows: [['udesk_customer_name', '客户名称 · 文本', '可编辑'], ['udesk_customer_tags', '客户标签 · 文本', '可编辑'], ['udesk_customer_organization', '公司 · 文本', '可编辑'], ['udesk_customer_language', '语言 · 文本', '可编辑']] },
+  variables: { title: '变量管理', intro: '系统变量来自已授权的第三方集成，可在智能体编排中使用。', create: '查看已授权系统', kind: 'table', rows: managedVariables.map(({ key, label }) => [key, `${label} · 文本`, '可编辑']) },
   tags: { title: '标签管理', intro: '管理智能体、知识和运营对象的标签。', create: '创建', tabs: ['全部', '已启用', '未启用'], kind: 'grid', rows: [['售后服务', '标签：12', '已启用'], ['商品推荐', '标签：8', '已启用'], ['测试标签', '标签：2', '已启用']] },
 };
 
