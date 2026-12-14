@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
+import { gallerySkills } from './features/skills/skill-gallery.examples';
 
 describe('advanced agent configuration prototype', () => {
   beforeEach(() => {
@@ -536,13 +537,15 @@ describe('advanced agent configuration prototype', () => {
 
     expect(screen.getByRole('heading', { name: '技能' })).toBeInTheDocument();
     await user.click(screen.getByText('客户资料更新').closest('button')!);
-    expect(screen.getAllByText('SKILL.md')).toHaveLength(2);
-    expect(screen.getByDisplayValue(/Customer Profile Update/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'SKILL.md' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Customer Profile Update' })).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: '更多技能设置' }));
     await user.click(screen.getByRole('button', { name: '版本记录' }));
     await user.click(screen.getAllByRole('button', { name: '恢复为草稿' })[1]);
     expect(screen.getByText(/restored/)).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: '更多技能设置' }));
     await user.click(screen.getByRole('button', { name: '合规校验' }));
     await user.click(screen.getByRole('button', { name: '运行校验' }));
     expect(screen.getAllByText('通过')).toHaveLength(4);
@@ -563,8 +566,8 @@ describe('advanced agent configuration prototype', () => {
     await user.click(within(dialog).getByRole('button', { name: '生成技能' }));
     await user.click(within(dialog).getByRole('button', { name: '创建草稿' }));
 
-    expect(screen.getByRole('heading', { name: '投诉升级处理' })).toBeInTheDocument();
-    expect(screen.getByDisplayValue(/要求保留证据并记录升级原因/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '投诉升级处理', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText(/要求保留证据并记录升级原因/)).toBeInTheDocument();
   });
 
   it('registers a reusable global tool with input and output fields', async () => {
@@ -594,6 +597,7 @@ describe('advanced agent configuration prototype', () => {
     render(<App />);
 
     await user.click(screen.getByText('客户资料更新').closest('button')!);
+    await user.click(screen.getByRole('button', { name: '更多技能设置' }));
     await user.click(screen.getByRole('button', { name: '工具配置' }));
     expect(screen.getAllByText('get_customer_update_profile')).toHaveLength(2);
     expect(screen.getByText('submit_account_update')).toBeInTheDocument();
@@ -612,5 +616,91 @@ describe('advanced agent configuration prototype', () => {
     expect(binding.startMessage).toBe('我先帮您查询订单。');
     expect(binding.timeoutSeconds).toBe(12);
     expect(binding.progressMessage).toBe('查询还在继续，请稍等。');
+  });
+
+  it('defaults to full Skill output and persists explicitly enabled field filtering', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, '', '/?view=skills');
+    const { unmount } = render(<App />);
+    await user.click(screen.getByRole('button', { name: '沙箱安全演示的操作' }));
+    await user.click(screen.getByRole('button', { name: '编辑', exact: true }));
+    const dialog = within(screen.getByRole('dialog', { name: '编辑技能' }));
+    expect(dialog.getByRole('checkbox', { name: '按字段筛选' })).not.toBeChecked();
+    expect(dialog.queryByRole('checkbox', { name: '全选返回字段' })).not.toBeInTheDocument();
+    expect(dialog.getByText(/默认将技能的全部返回值加入模型上下文/)).toBeInTheDocument();
+
+    await user.click(dialog.getByText('按字段筛选', { exact: true }));
+    const selectAll = dialog.getByRole('checkbox', { name: '全选返回字段' });
+    expect(selectAll).toBeChecked();
+    await user.click(selectAll);
+    await user.click(dialog.getByRole('checkbox', { name: '加入上下文 summary' }));
+    await user.click(dialog.getByRole('button', { name: '展开 checks' }));
+    await user.click(dialog.getByRole('checkbox', { name: '加入上下文 checks[].status' }));
+    expect(dialog.getByRole('checkbox', { name: '加入上下文 checks', exact: true })).toBePartiallyChecked();
+    expect(selectAll).toBePartiallyChecked();
+    expect(dialog.getByRole('checkbox', { name: '加入上下文 summary' })).toBeChecked();
+    expect(dialog.getByRole('checkbox', { name: '加入上下文 trace_id' })).not.toBeChecked();
+    expect(dialog.queryByRole('button', { name: '编辑返回样例' })).not.toBeInTheDocument();
+    expect(dialog.queryByLabelText('模型收到的内容（示例）')).not.toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: '保存' }));
+    unmount();
+    window.history.replaceState(null, '', '/?view=skills');
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '沙箱安全演示的操作' }));
+    await user.click(screen.getByRole('button', { name: '编辑', exact: true }));
+    expect(screen.getByRole('checkbox', { name: '加入上下文 summary' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: '加入上下文 trace_id' })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: '展开 checks' }));
+    expect(screen.getByRole('checkbox', { name: '加入上下文 checks[].status' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: '加入上下文 checks[].name' })).not.toBeChecked();
+  });
+
+  it('offers whole-result modes for unstructured Skill output', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, '', '/?view=skills');
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '沙箱文本处理技能的操作' }));
+    await user.click(screen.getByRole('button', { name: '编辑', exact: true }));
+    const edit = within(screen.getByRole('dialog', { name: '编辑技能' }));
+    expect(edit.queryByRole('checkbox', { name: '按字段筛选' })).not.toBeInTheDocument();
+    expect(edit.getByText('纯文本返回值按整段处理。')).toBeInTheDocument();
+    await user.click(edit.getByText('加入模型上下文', { exact: true }));
+    await user.click(edit.getByRole('button', { name: '保存' }));
+    await user.click(screen.getByRole('button', { name: '沙箱文本处理技能的操作' }));
+    await user.click(screen.getByRole('button', { name: '编辑', exact: true }));
+    expect(screen.getByRole('checkbox', { name: '加入模型上下文' })).not.toBeChecked();
+  });
+
+  it('lets old Skills opt in from Edit Skill and restores full output when disabled', async () => {
+    const user = userEvent.setup();
+    const skill = gallerySkills[0];
+    const sample = JSON.stringify({ summary: '已完成', trace_id: 'legacy-001' });
+    localStorage.setItem('uagent-managed-skills-v1', JSON.stringify([{ ...skill, outputContext: { sample, includedFields: ['summary'] } }]));
+    window.history.replaceState(null, '', '/?view=skills');
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: '沙箱安全演示的操作' }));
+    await user.click(screen.getByRole('button', { name: '编辑', exact: true }));
+    const edit = within(screen.getByRole('dialog', { name: '编辑技能' }));
+    expect(edit.getByRole('checkbox', { name: '按字段筛选' })).not.toBeChecked();
+    await user.click(edit.getByText('按字段筛选', { exact: true }));
+    expect(edit.getByRole('checkbox', { name: '加入上下文 summary' })).toBeChecked();
+    expect(edit.getByRole('checkbox', { name: '加入上下文 trace_id' })).not.toBeChecked();
+    await user.click(edit.getByRole('button', { name: '保存' }));
+
+    await user.click(screen.getByRole('button', { name: '沙箱安全演示的操作' }));
+    await user.click(screen.getByRole('button', { name: '编辑', exact: true }));
+    const output = within(screen.getByRole('dialog', { name: '编辑技能' }));
+    expect(output.getByRole('checkbox', { name: '按字段筛选' })).toBeChecked();
+    await user.click(output.getByText('按字段筛选', { exact: true }));
+    expect(output.queryByRole('checkbox', { name: '全选返回字段' })).not.toBeInTheDocument();
+    expect(output.getByText(/默认将技能的全部返回值加入模型上下文/)).toBeInTheDocument();
+    await user.click(output.getByRole('button', { name: '保存' }));
+    await user.click(screen.getByRole('button', { name: '沙箱安全演示的操作' }));
+    await user.click(screen.getByRole('button', { name: '编辑', exact: true }));
+    expect(screen.getByRole('checkbox', { name: '按字段筛选' })).not.toBeChecked();
+    await user.click(screen.getByText('按字段筛选', { exact: true }));
+    expect(screen.getByRole('checkbox', { name: '加入上下文 summary' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: '加入上下文 trace_id' })).not.toBeChecked();
   });
 });

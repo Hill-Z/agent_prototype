@@ -8,6 +8,15 @@ export interface SkillRuntimeAccess {
   read: Array<'conversationId' | 'customerId' | 'channel' | 'turn' | 'message' | 'sessionVariables'>;
   write: Array<'setSessionVariable' | 'sendMessage' | 'handoff'>;
 }
+export type SkillOutputSchema =
+  | { type: 'object'; properties?: Record<string, SkillOutputSchema> }
+  | { type: 'array'; items?: SkillOutputSchema }
+  | { type: 'string' | 'number' | 'boolean' | 'null' | 'unknown' };
+export type SkillOutputPath = Array<string | null>;
+export type SkillOutputMode = 'full' | 'fields' | 'none';
+export type SkillOutputSettings =
+  | { mode: SkillOutputMode; paths: SkillOutputPath[] }
+  | { filterEnabled?: boolean; sample: string; includedFields: string[] };
 export interface ManagedSkill {
   id: string;
   name: string;
@@ -24,6 +33,8 @@ export interface ManagedSkill {
   declaredTools?: SkillToolDeclaration[];
   toolBindings?: SkillToolBinding[];
   runtimeAccess?: SkillRuntimeAccess;
+  outputSchema?: SkillOutputSchema;
+  outputContext?: SkillOutputSettings;
 }
 
 const customerFiles: SkillFile[] = [

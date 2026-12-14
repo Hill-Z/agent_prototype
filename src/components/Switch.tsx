@@ -3,11 +3,13 @@ interface SwitchProps {
   onChange: (checked: boolean) => void;
   label: string;
   disabled?: boolean;
+  showLabel?: boolean;
 }
 
-export function Switch({ checked, onChange, label, disabled = false }: SwitchProps) {
+export function Switch({ checked, onChange, label, disabled = false, showLabel = false }: SwitchProps) {
   return (
     <label className="switch-control" aria-label={label}>
+      {showLabel && <span>{label}</span>}
       <input
         type="checkbox"
         checked={checked}
