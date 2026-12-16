@@ -10,6 +10,22 @@ describe('advanced agent configuration prototype', () => {
     window.history.replaceState(null, '', '/?view=agent');
   });
 
+  it('switches and remembers the multi-knowledge-base retrieval strategy', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    expect(screen.queryByRole('radio', { name: /智能选库/ })).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText('多知识库检索策略'));
+    expect(screen.getByRole('radio', { name: /智能选库/ })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: /全库召回/ }));
+    expect(screen.getByRole('radio', { name: /智能选库/ })).not.toBeChecked();
+    await user.click(screen.getByLabelText('多知识库检索策略'));
+    expect(screen.queryByRole('radio', { name: /全库召回/ })).not.toBeInTheDocument();
+    unmount();
+    render(<App />);
+    await user.click(screen.getByLabelText('多知识库检索策略'));
+    expect(screen.getByRole('radio', { name: /全库召回/ })).toBeChecked();
+  });
+
   it('starts from my applications and edits an advanced agent from its card', async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, '', '/');

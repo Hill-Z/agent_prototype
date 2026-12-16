@@ -115,6 +115,7 @@ export interface AgentConfig {
   skillBindings: Record<string, { version: string; autoUpdate: boolean }>;
   tools: string[];
   knowledgeBases: string[];
+  knowledgeRetrieval: KnowledgeRetrievalConfig;
   longMemory: LongMemoryConfig;
   compression: { enabled: boolean; triggerTurns: number; tokenRatio: number; windowSize: number; syncMemory: boolean };
   session: { enabled: boolean; fields: SessionField[]; extractors: SessionExtractor[] };
@@ -134,6 +135,20 @@ export interface AgentConfig {
   modelRouting: { pool: ModelPoolItem[]; retryCount: number };
 }
 
+export type KnowledgeSearchSettings = { topK: number; minScore: number };
+export type KnowledgeRetrievalConfig = {
+  enhanced: boolean;
+  faqCache: boolean;
+  noMatch: boolean;
+  relevanceCheck: boolean;
+  multiEnabled: boolean;
+  strategy: 'smart' | 'all';
+  search: KnowledgeSearchSettings;
+  perBase: Record<string, KnowledgeSearchSettings>;
+};
+
+export const demoKnowledgeBases = ['星屿自提1214', 'fxw-OPENAI-V3-SMALL'];
+
 export const defaultAgentConfig: AgentConfig = {
   prompt: '你的回复语种必须跟用户的提问语种一致，可以处理图片和文件。如果客户上传了 PDF 文件，直接解析文件内容并返回结果。',
   openingEnabled: false,
@@ -146,7 +161,11 @@ export const defaultAgentConfig: AgentConfig = {
   skills: [],
   skillBindings: {},
   tools: [],
-  knowledgeBases: [],
+  knowledgeBases: demoKnowledgeBases,
+  knowledgeRetrieval: {
+    enhanced: false, faqCache: true, noMatch: false, relevanceCheck: false, multiEnabled: false, strategy: 'smart',
+    search: { topK: 5, minScore: 0.5 }, perBase: {},
+  },
   longMemory: {
     enabled: false,
     identityKey: 'CRM external_id',

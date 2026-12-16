@@ -39,6 +39,7 @@ import {
 import { ConfigSection } from "./components/ConfigSection";
 import { Switch } from "./components/Switch";
 import { ConfigDialogs, type DialogKind } from "./features/agent/ConfigDialogs";
+import { KnowledgeSection } from "./features/agent/KnowledgeSection";
 import {
   loadAgentConfig,
   loadSavedSnapshot,
@@ -824,38 +825,13 @@ function ConfigurationPane({
           }
         />
       </ConfigSection>
-      <ConfigSection
-        title="知识库"
-        icon={Database}
-        actions={
-          <>
-            <button
-              className="small-button"
-              disabled={!config.knowledgeBases.length}
-            >
-              召回设置
-            </button>
-            <button
-              className="small-button"
-              onClick={() => dialog("knowledge")}
-            >
-              <Plus size={13} />
-              添加
-            </button>
-          </>
-        }
-      >
-        <AddedItems
-          items={config.knowledgeBases}
-          empty="您可以导入知识库作为上下文"
-          onRemove={(value) =>
-            update(
-              "knowledgeBases",
-              config.knowledgeBases.filter((x) => x !== value),
-            )
-          }
-        />
-      </ConfigSection>
+      <KnowledgeSection
+        bases={config.knowledgeBases}
+        value={config.knowledgeRetrieval}
+        update={value => update("knowledgeRetrieval", value)}
+        add={() => dialog("knowledge")}
+        remove={name => update("knowledgeBases", config.knowledgeBases.filter(base => base !== name))}
+      />
       <ConfigSection title="长期记忆" icon={MemoryStick}>
         <div className="setting-line">
           <strong>启用客户记忆</strong>

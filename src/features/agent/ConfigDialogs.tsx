@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Copy, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import { Modal } from '../../components/Modal';
-import { createId, type AgentConfig, type VariableDefinition } from './agent.types';
+import { createId, demoKnowledgeBases, type AgentConfig, type VariableDefinition } from './agent.types';
 import { skillVersionOptions } from '../skills/skill.types';
 
 export type DialogKind = null | 'createPrompt' | 'library' | 'generator' | 'variables' | 'skills' | 'tools' | 'knowledge' | 'publish';
 
 const skillOptions = ['客户意图识别', '退款协商', '工单总结', '多语言客服'];
 const toolOptions = ['knowledge_search', 'extract_session_variables', 'order_query', 'customer_profile', 'refund_request'];
-const knowledgeOptions = ['产品帮助中心', '售后政策库', '客服 SOP', '合同与报价资料'];
+const knowledgeOptions = [...demoKnowledgeBases, '产品帮助中心', '售后政策库', '客服 SOP', '合同与报价资料'];
 
 function DialogButtons({ close, save, disabled = false }: { close: () => void; save: () => void; disabled?: boolean }) {
   return <><button className="secondary-button" onClick={close}>取消</button><button className="primary-button" onClick={save} disabled={disabled}>确认</button></>;

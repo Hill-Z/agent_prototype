@@ -23,6 +23,7 @@ function withDefaults(value: Partial<AgentConfig> | null): AgentConfig {
     proactiveService: { ...defaults.proactiveService, ...value?.proactiveService },
     multimodal: { ...defaults.multimodal, ...value?.multimodal },
     planning: { ...defaults.planning, ...value?.planning },
+    knowledgeRetrieval: { ...defaults.knowledgeRetrieval, ...value?.knowledgeRetrieval },
     modelRouting: {
       ...defaults.modelRouting,
       ...storedRouting,

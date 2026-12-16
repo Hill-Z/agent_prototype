@@ -1,0 +1,43 @@
+.knowledge-config .config-section-header { flex-wrap: wrap; }
+.knowledge-config .section-actions { flex: 0 1 auto; flex-wrap: wrap; gap: 8px 12px; font-size: 13px; }
+.knowledge-config .switch-control { align-items: center; gap: 6px; }
+.knowledge-config .switch-control:focus-within .switch-track { outline: 2px solid #155dff; outline-offset: 2px; }
+.knowledge-config-body { display: grid; gap: 5px; }
+.knowledge-base-row, .knowledge-policy {
+  border: 1px solid #dfe7f0;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 1px 2px #15274508;
+}
+.knowledge-base-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 45px; padding: 6px 10px; font-size: 13px; }
+.knowledge-base-row strong { overflow-wrap: anywhere; }
+.knowledge-base-type { padding: 3px 6px; border-radius: 4px; background: #eff1f5; color: #536176; font-size: 11px; white-space: nowrap; }
+.knowledge-base-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.knowledge-text-button { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 2px 5px; border: 0; border-radius: 5px; background: transparent; color: #435570; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.knowledge-text-button:hover { color: #155dff; background: #edf3ff; }
+.knowledge-policy { padding: 8px 12px; container-type: inline-size; }
+.knowledge-policy-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 3px; min-height: 32px; }
+.knowledge-policy-heading h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; }
+.knowledge-policy-heading > p { grid-column: 1; grid-row: 2; }
+.knowledge-policy-heading > .switch-control { grid-column: -2; grid-row: 1; }
+.knowledge-policy-heading h3 svg { color: #77879c; }
+.knowledge-policy-heading p, .knowledge-empty { margin: 0; color: #65758b; font-size: 12px; line-height: 1.5; }
+.knowledge-policy-multi { grid-template-columns: minmax(0, 1fr) auto auto; }
+.knowledge-policy-title { display: flex; align-items: center; gap: 5px; }
+.knowledge-policy-help { position: relative; display: inline-flex; }
+.knowledge-policy-help button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #6a7b91; cursor: help; }
+.knowledge-policy-help button:hover, .knowledge-policy-help button:focus-visible { background: #edf3ff; color: #155dff; }
+.knowledge-policy-tooltip { position: absolute; bottom: calc(100% + 4px); left: 0; z-index: 5; display: grid; visibility: hidden; gap: 5px; width: 234px; padding: 9px 11px; border-radius: 6px; background: #27364b; color: #fff; line-height: 1.5; font-size: 12px; }
+.knowledge-policy-tooltip strong { display: inline-block; margin-right: 6px; }
+.knowledge-policy-help:hover .knowledge-policy-tooltip, .knowledge-policy-help:focus-within .knowledge-policy-tooltip { visibility: visible; }
+.knowledge-strategies { display: grid; grid-column: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 168px; min-width: 0; margin: 0; padding: 2px; border: 1px solid #e4eaf2; border-radius: 7px; background: #f0f3f7; }
+.knowledge-strategies label { position: relative; display: grid; place-items: center; min-height: 28px; padding: 2px 5px; border-radius: 5px; color: #53647c; cursor: pointer; font-size: 12px; }
+.knowledge-strategies label:hover { color: #155dff; }
+.knowledge-strategies label:has(input:checked) { background: #fff; box-shadow: 0 1px 3px #213a641a; color: #155dff; font-weight: 600; }
+.knowledge-strategies label:has(input:focus-visible) { outline: 2px solid #155dff; outline-offset: -2px; }
+.knowledge-strategies input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+@container (max-width: 370px) {
+  .knowledge-policy-multi { grid-template-columns: minmax(0, 1fr) auto; }
+  .knowledge-strategies { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
+  .knowledge-policy-tooltip { left: auto; right: 0; }
+}
